@@ -1,0 +1,315 @@
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+const $ = (id) => document.getElementById(id);
+
+// ===== STATUS =====
+function setStatus(el, msg, type = "info") {
+    const colors = {
+        info: "text-gray-700",
+        ok: "text-green-600",
+        warn: "text-yellow-600",
+        err: "text-red-600"
+    };
+    el.innerHTML = `<span class="${colors[type]}">${msg}</span>`;
+}
+
+// ===== LOGIN MODAL =====
+const loginModal = $("loginModal");
+const closeLoginModalBtn = $("closeLoginModalBtn");
+const loginBtn = $("loginBtn");
+const registerBtn = $("registerBtn");
+const authStatus = $("authStatus");
+
+function showLoginModal() {
+    loginModal.classList.add("is-active");
+}
+
+function closeLoginModal() {
+    loginModal.classList.remove("is-active");
+}
+
+closeLoginModalBtn.addEventListener("click", closeLoginModal);
+
+// ===== REGISTER (LOCAL STORAGE) =====
+registerBtn.addEventListener("click", () => {
+    const username = $("register-username").value.trim();
+    const password = $("register-password").value.trim();
+
+    if (!username || !password) {
+        return setStatus(authStatus, "Enter username & password", "warn");
+    }
+
+    localStorage.setItem(username, password);
+
+    setStatus(authStatus, "Registered successfully! Now login.", "ok");
+
+    $("register-form").style.display = "none";
+});
+
+// ===== LOGIN =====
+loginBtn.addEventListener("click", () => {
+    const username = $("login-username").value.trim();
+    const password = $("login-password").value.trim();
+
+    const savedPassword = localStorage.getItem(username);
+
+    if (!savedPassword) {
+        return setStatus(authStatus, "User not found", "err");
+    }
+
+    if (savedPassword !== password) {
+        return setStatus(authStatus, "Wrong password", "err");
+    }
+
+    setStatus(authStatus, `Welcome, ${username}!`, "ok");
+
+    setTimeout(() => {
+        closeLoginModal();
+    }, 1000);
+});
+
+// ===== NAVIGATION =====
+function showPage(name) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById(name).classList.add("active");
+}
+
+document.querySelectorAll("[data-nav]").forEach(btn => {
+    btn.addEventListener("click", () => {
+        showPage(btn.dataset.nav);
+    });
+});
+
+// ===== METAMASK =====
+let provider, signer;
+
+async function connectWallet() {
+    if (!window.ethereum) {
+        alert("Install MetaMask");
+        return;
+    }
+
+    await window.ethereum.request({ method: "eth_requestAccounts" });
+
+    provider = new ethers.providers.Web3Provider(window.ethereum);
+    signer = provider.getSigner();
+
+    const addr = await signer.getAddress();
+
+    $("walletInfo").innerText = "Connected: " + addr;
+}
+
+$("connectBtn").addEventListener("click", connectWallet);
+
+// ===== CAMPAIGNS (STATIC) =====
+let campaigns = [
+    {
+        id: 0,
+        title: "Save Environment",
+        story: "Help us plant trees 🌱",
+        goal: 1,
+        raised: 0
+    }
+];
+
+// ===== LOAD CAMPAIGNS =====
+function loadCampaigns() {
+    const grid = $("campaignsGrid");
+    grid.innerHTML = "";
+
+    campaigns.forEach(c => {
+        const div = document.createElement("div");
+        div.className = "card p-4";
+        div.innerHTML = `
+            <h3>${c.title}</h3>
+            <p>${c.story}</p>
+            <p>Raised: ${c.raised} ETH</p>
+            <button onclick="fund(${c.id})" class="btn bg-purple-600 text-white">Fund</button>
+        `;
+        grid.appendChild(div);
+    });
+}
+
+// ===== FUND =====
+window.fund = function(id) {
+    const auth = authStatus.innerText;
+
+    if (!auth.includes("Welcome")) {
+        alert("Login first");
+        showLoginModal();
+        return;
+    }
+
+    const amount = prompt("Enter ETH amount");
+
+    if (!amount) return;
+
+    campaigns[id].raised += parseFloat(amount);
+
+    alert("Funded successfully!");
+    loadCampaigns();
+};
+
+// ===== INIT =====
+loadCampaigns();
+
+});
+</script><script>
+document.addEventListener("DOMContentLoaded", () => {
+
+const $ = (id) => document.getElementById(id);
+
+// ===== STATUS =====
+function setStatus(el, msg, type = "info") {
+    const colors = {
+        info: "text-gray-700",
+        ok: "text-green-600",
+        warn: "text-yellow-600",
+        err: "text-red-600"
+    };
+    el.innerHTML = `<span class="${colors[type]}">${msg}</span>`;
+}
+
+// ===== LOGIN MODAL =====
+const loginModal = $("loginModal");
+const closeLoginModalBtn = $("closeLoginModalBtn");
+const loginBtn = $("loginBtn");
+const registerBtn = $("registerBtn");
+const authStatus = $("authStatus");
+
+function showLoginModal() {
+    loginModal.classList.add("is-active");
+}
+
+function closeLoginModal() {
+    loginModal.classList.remove("is-active");
+}
+
+closeLoginModalBtn.addEventListener("click", closeLoginModal);
+
+// ===== REGISTER (LOCAL STORAGE) =====
+registerBtn.addEventListener("click", () => {
+    const username = $("register-username").value.trim();
+    const password = $("register-password").value.trim();
+
+    if (!username || !password) {
+        return setStatus(authStatus, "Enter username & password", "warn");
+    }
+
+    localStorage.setItem(username, password);
+
+    setStatus(authStatus, "Registered successfully! Now login.", "ok");
+
+    $("register-form").style.display = "none";
+});
+
+// ===== LOGIN =====
+loginBtn.addEventListener("click", () => {
+    const username = $("login-username").value.trim();
+    const password = $("login-password").value.trim();
+
+    const savedPassword = localStorage.getItem(username);
+
+    if (!savedPassword) {
+        return setStatus(authStatus, "User not found", "err");
+    }
+
+    if (savedPassword !== password) {
+        return setStatus(authStatus, "Wrong password", "err");
+    }
+
+    setStatus(authStatus, `Welcome, ${username}!`, "ok");
+
+    setTimeout(() => {
+        closeLoginModal();
+    }, 1000);
+});
+
+// ===== NAVIGATION =====
+function showPage(name) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById(name).classList.add("active");
+}
+
+document.querySelectorAll("[data-nav]").forEach(btn => {
+    btn.addEventListener("click", () => {
+        showPage(btn.dataset.nav);
+    });
+});
+
+// ===== METAMASK =====
+let provider, signer;
+
+async function connectWallet() {
+    if (!window.ethereum) {
+        alert("Install MetaMask");
+        return;
+    }
+
+    await window.ethereum.request({ method: "eth_requestAccounts" });
+
+    provider = new ethers.providers.Web3Provider(window.ethereum);
+    signer = provider.getSigner();
+
+    const addr = await signer.getAddress();
+
+    $("walletInfo").innerText = "Connected: " + addr;
+}
+
+$("connectBtn").addEventListener("click", connectWallet);
+
+// ===== CAMPAIGNS (STATIC) =====
+let campaigns = [
+    {
+        id: 0,
+        title: "Save Environment",
+        story: "Help us plant trees 🌱",
+        goal: 1,
+        raised: 0
+    }
+];
+
+// ===== LOAD CAMPAIGNS =====
+function loadCampaigns() {
+    const grid = $("campaignsGrid");
+    grid.innerHTML = "";
+
+    campaigns.forEach(c => {
+        const div = document.createElement("div");
+        div.className = "card p-4";
+        div.innerHTML = `
+            <h3>${c.title}</h3>
+            <p>${c.story}</p>
+            <p>Raised: ${c.raised} ETH</p>
+            <button onclick="fund(${c.id})" class="btn bg-purple-600 text-white">Fund</button>
+        `;
+        grid.appendChild(div);
+    });
+}
+
+// ===== FUND =====
+window.fund = function(id) {
+    const auth = authStatus.innerText;
+
+    if (!auth.includes("Welcome")) {
+        alert("Login first");
+        showLoginModal();
+        return;
+    }
+
+    const amount = prompt("Enter ETH amount");
+
+    if (!amount) return;
+
+    campaigns[id].raised += parseFloat(amount);
+
+    alert("Funded successfully!");
+    loadCampaigns();
+};
+
+// ===== INIT =====
+loadCampaigns();
+
+});
+</script>
